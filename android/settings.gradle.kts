@@ -14,6 +14,7 @@ pluginManagement {
 }
 
 rootProject.name = "esso_builder"
-rootProject.layout.buildDirectory.set(file("../build"))
+// The root project's build directory is set in the root build.gradle.kts
+// (settings scripts have no `layout` on rootProject).
 
 include(":app")
