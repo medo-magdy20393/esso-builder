@@ -29,7 +29,7 @@ class _TokenPasteFieldState extends State<TokenPasteField> {
   }
 
   Future<void> _pasteFromClipboard() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text?.trim() ?? '';
     if (text.isEmpty) {
@@ -53,7 +53,7 @@ class _TokenPasteFieldState extends State<TokenPasteField> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

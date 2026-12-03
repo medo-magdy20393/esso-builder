@@ -33,7 +33,7 @@ class ApprovedTarget {
         ),
         assert(() {
           if (expectedCertSha256 != null) {
-            final normalized = expectedCertSha256!.replaceAll(':', '').replaceAll(' ', '').toLowerCase();
+            final normalized = expectedCertSha256.replaceAll(':', '').replaceAll(' ', '').toLowerCase();
             if (normalized.length != 64 || !RegExp(r'^[0-9a-f]{64}$').hasMatch(normalized)) {
               return false;
             }

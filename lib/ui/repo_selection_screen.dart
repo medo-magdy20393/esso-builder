@@ -20,7 +20,7 @@ class RepoSelectionScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final repos = ref.watch(ownedReposProvider);
     final registry = ref.watch(approvedTargetsProvider);
     final selected = ref.watch(selectedRepoProvider);

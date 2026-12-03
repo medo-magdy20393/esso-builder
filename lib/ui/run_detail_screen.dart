@@ -4,7 +4,6 @@ import 'package:esso_builder/core/errors/failures.dart';
 import 'package:esso_builder/data/dispatch/dispatch_service.dart';
 import 'package:esso_builder/data/github/github_models.dart';
 import 'package:esso_builder/data/downloads/staging.dart';
-import 'package:esso_builder/data/github/github_client.dart';
 import 'package:esso_builder/data/install/apk_installer.dart';
 import 'package:esso_builder/data/verify/output_verifier.dart';
 import 'package:esso_builder/data/verify/windows_export.dart';
@@ -12,7 +11,6 @@ import 'package:esso_builder/domain/approved_targets.dart';
 import 'package:esso_builder/domain/approved_targets_provider.dart';
 import 'package:esso_builder/data/runs/run_monitor.dart';
 import 'package:esso_builder/data/session/account_session.dart';
-import 'package:esso_builder/domain/approved_targets.dart';
 import 'package:esso_builder/l10n/generated/app_localizations.dart';
 
 /// Run detail (T09): live status, jobs/steps, failure summary, bounded log
@@ -28,7 +26,7 @@ class RunDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final runAsync = ref.watch(runPollProvider(_ref));
     final jobsAsync = ref.watch(runJobsProvider(_ref));
 
@@ -96,7 +94,7 @@ class _RunHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final statusText = switch (run.status) {
       'queued' || 'requested' || 'pending' => l10n.statusQueued,
       'in_progress' => l10n.statusInProgress,
@@ -175,7 +173,7 @@ class _JobTileState extends ConsumerState<_JobTile> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final job = widget.job;
     final failedStep = job.firstFailedStep;
     return ExpansionTile(
@@ -396,7 +394,7 @@ class _OutputsSectionState extends ConsumerState<_OutputsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final artifacts = ref.watch(runArtifactsProvider(_ref));
     final releases = ref.watch(repoReleasesProvider(
         (owner: widget.target.owner, repo: widget.target.repoName)));
@@ -510,7 +508,7 @@ class _VerifiedSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final verified = ref.watch(verifiedOutputsProvider);
     if (verified.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -596,7 +594,7 @@ class _InstallButtonState extends ConsumerState<_InstallButton> {
   String? _message;
 
   Future<void> _install() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final installer = ref.read(apkInstallerProvider);
     setState(() {
       _busy = true;
@@ -641,7 +639,7 @@ class _InstallButtonState extends ConsumerState<_InstallButton> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final installer = ref.read(apkInstallerProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -697,7 +695,7 @@ class _RerunButtonState extends ConsumerState<_RerunButton> {
       await service.rerun(widget.target, widget.run.id);
       if (!mounted) return;
       setState(
-          () => _message = AppLocalizations.of(context)!.rerunStarted);
+          () => _message = AppLocalizations.of(context).rerunStarted);
     } on Failure catch (f) {
       if (!mounted) return;
       setState(() => _message = f.localizationKey);
@@ -708,7 +706,7 @@ class _RerunButtonState extends ConsumerState<_RerunButton> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

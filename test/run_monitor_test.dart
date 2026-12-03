@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:esso_builder/core/errors/failures.dart';
 import 'package:esso_builder/data/github/github_client.dart';
 import 'package:esso_builder/data/runs/job_log_service.dart';
 import 'package:esso_builder/data/runs/log_tail_buffer.dart';

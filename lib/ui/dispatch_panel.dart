@@ -30,7 +30,7 @@ class _DispatchPanelState extends ConsumerState<DispatchPanel> {
   bool get _refMatches => widget.repo.defaultBranch == widget.target.approvedRef;
 
   Future<void> _confirmAndDispatch() async {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -94,7 +94,7 @@ class _DispatchPanelState extends ConsumerState<DispatchPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final target = widget.target;
     return Card(
       margin: const EdgeInsets.all(12),
