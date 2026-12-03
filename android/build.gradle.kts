@@ -32,11 +32,11 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// CI retry trigger: run 47177636815 failed only on a transient Maven
-// Central 429 while resolving :gradle:compileGroovy dependencies — no code
-// change was needed, this comment re-triggers the pipeline.
-plugins {
-    id("com.android.application") version "8.7.3" apply false
-    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
-    id("dev.flutter.flutter-gradle-plugin") version "1.0.0" apply false
-}
+// No plugins{} block in the root build file: the root project applies no
+// plugins itself. Declaring dev.flutter.flutter-gradle-plugin here with
+// `apply false` breaks settings evaluation — that plugin is not on the
+// Plugin Portal (it ships inside the Flutter SDK's included build), so the
+// build fails with "Error resolving plugin [id:
+// 'dev.flutter.flutter-gradle-plugin']" (run 47180794001). Plugin versions
+// for the app module are declared in settings.gradle.kts pluginManagement;
+// the app applies them by id.
