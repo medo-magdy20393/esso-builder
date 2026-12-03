@@ -58,7 +58,9 @@ void main() {
       await tester.tap(languageDropdown);
       await tester.pumpAndSettle();
 
-      final englishOption = find.text('English').last;
+      // The UI is still in Arabic at this point, so the English option is
+      // labeled with the Arabic localization of "English".
+      final englishOption = find.text('الإنجليزية').last;
       expect(englishOption, findsOneWidget);
       await tester.tap(englishOption);
       await tester.pumpAndSettle();
