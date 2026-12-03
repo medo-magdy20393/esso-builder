@@ -289,8 +289,11 @@ class OutputVerifier {
         if (entry.size > maxSingleFileBytes) {
           throw const ValidationFailure();
         }
-        if (entry.compressedSize > 0 &&
-            entry.size / entry.compressedSize > maxCompressionRatio) {
+        // archive 3.6.1 exposes no compressed-size property on ArchiveFile;
+        // the raw content stream's length is the entry's compressed size.
+        final compressedSize = entry.rawContent?.length ?? 0;
+        if (compressedSize > 0 &&
+            entry.size / compressedSize > maxCompressionRatio) {
           throw const ValidationFailure();
         }
 
