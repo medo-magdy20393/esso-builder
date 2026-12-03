@@ -92,9 +92,13 @@ class ApprovedTarget {
 class ApprovedTargetsRegistry {
   final List<ApprovedTarget> targets;
 
-  // Non-const: the assert compares against List.unmodifiable(...), which is
-  // not a constant expression.
-  ApprovedTargetsRegistry(this.targets) : assert(targets == List.unmodifiable(targets), 'targets must be an unmodifiable list');
+  // Non-const: List.unmodifiable(...) is not a constant expression. The
+  // registry defensively copies into an unmodifiable list, so the stored
+  // list is unmodifiable by construction whatever callers pass in. (An
+  // identity assert against a fresh List.unmodifiable(...) could never
+  // hold: List == is identity and the factory always returns a new list.)
+  ApprovedTargetsRegistry(List<ApprovedTarget> targets)
+      : targets = List.unmodifiable(targets);
 
   ApprovedTarget? findByRepoId(int repoId) {
     try {

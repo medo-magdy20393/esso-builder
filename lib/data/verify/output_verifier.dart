@@ -81,7 +81,7 @@ class OutputVerifier {
     required int currentAccountId,
     required int currentGeneration,
   }) async {
-    _checkSession(staged, currentAccountId, currentGeneration);
+    await _checkSession(staged, currentAccountId, currentGeneration);
     if (staged.digest == null) {
       await _deleteFile(staged.localPath);
       throw const ValidationFailure();
@@ -115,7 +115,7 @@ class OutputVerifier {
     required int currentAccountId,
     required int currentGeneration,
   }) async {
-    _checkSession(staged, currentAccountId, currentGeneration);
+    await _checkSession(staged, currentAccountId, currentGeneration);
     // Server binding for releases is the ASSET digest recorded by GitHub.
     if (staged.digest == null ||
         asset.digest == null ||
@@ -135,11 +135,14 @@ class OutputVerifier {
     );
   }
 
-  void _checkSession(StagedFile staged, int accountId, int generation) {
+  Future<void> _checkSession(
+      StagedFile staged, int accountId, int generation) async {
     if (staged.accountId != accountId ||
         staged.sessionGeneration != generation) {
       // Stale binding: the bytes belong to a dead session — destroy them.
-      _deleteFile(staged.localPath);
+      // Awaited: destruction must be complete before the failure surfaces,
+      // not left as a fire-and-forget race.
+      await _deleteFile(staged.localPath);
       throw const ValidationFailure();
     }
   }
@@ -276,7 +279,12 @@ class OutputVerifier {
         if (normalized.isEmpty || normalized.endsWith('/')) {
           continue; // directory entries carry no bytes
         }
-        if (entry.isSymbolicLink) throw const ValidationFailure();
+        // archive's ZipDecoder only sets isSymbolicLink when the zip's
+        // creator byte is Unix; the unix file-type bits are always carried
+        // in entry.mode, so check them directly as well (0xA000 = symlink).
+        if (entry.isSymbolicLink || (entry.mode & 0xF000) == 0xA000) {
+          throw const ValidationFailure();
+        }
         if (normalized.startsWith('/') ||
             normalized.split('/').contains('..') ||
             RegExp(r'^[A-Za-z]:').hasMatch(normalized)) {

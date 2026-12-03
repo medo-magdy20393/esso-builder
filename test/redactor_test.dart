@@ -4,12 +4,12 @@ import 'package:esso_builder/core/security/redactor.dart';
 void main() {
   group('Redactor', () {
     test('scrubs each GitHub token family', () {
-      expect(Redactor.redact('ghp_abcdefghijklmnopqrstuvwxyz123456'), '[REDACTED]');
-      expect(Redactor.redact('github_pat_abcdefghijklmnopqrstuvwxyz123456789012345678901234'), '[REDACTED]');
-      expect(Redactor.redact('gho_abcdefghijklmnopqrstuvwxyz123456'), '[REDACTED]');
-      expect(Redactor.redact('ghu_abcdefghijklmnopqrstuvwxyz123456'), '[REDACTED]');
-      expect(Redactor.redact('ghs_abcdefghijklmnopqrstuvwxyz123456'), '[REDACTED]');
-      expect(Redactor.redact('ghr_abcdefghijklmnopqrstuvwxyz123456'), '[REDACTED]');
+      expect(Redactor.redact('ghp_abcdefghijklmnopqrstuvwxyz0123456789'), '[REDACTED]');
+      expect(Redactor.redact('github_pat_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrst'), '[REDACTED]');
+      expect(Redactor.redact('gho_abcdefghijklmnopqrstuvwxyz0123456789'), '[REDACTED]');
+      expect(Redactor.redact('ghu_abcdefghijklmnopqrstuvwxyz0123456789'), '[REDACTED]');
+      expect(Redactor.redact('ghs_abcdefghijklmnopqrstuvwxyz0123456789'), '[REDACTED]');
+      expect(Redactor.redact('ghr_abcdefghijklmnopqrstuvwxyz0123456789'), '[REDACTED]');
     });
 
     test('scrubs Authorization Bearer header', () {
@@ -26,7 +26,7 @@ MIIEpAIBAAKCAQEA...
     });
 
     test('scrubs signed URL parameters', () {
-      const input = 'https://example.com?X-Amz-Signature=abc123&X-Amz-Credential=cred&sig=signature&token=xyz&se=123&st=456&sv=789&sp=rwd&expires=999';
+      const input = 'https://example.com?X-Amz-Signature=abc123&X-Amz-Credential=cred&sig=signature&signature=abc123&token=xyz&se=123&st=456&sv=789&sp=rwd&expires=999';
       final result = Redactor.redact(input);
       expect(result, contains('X-Amz-Signature=[REDACTED]'));
       expect(result, contains('X-Amz-Credential=[REDACTED]'));
@@ -57,9 +57,9 @@ MIIEpAIBAAKCAQEA...
 
     test('redactObject handles nested structures', () {
       final input = {
-        'token': 'ghp_abcdefghijklmnopqrstuvwxyz123456',
+        'token': 'ghp_abcdefghijklmnopqrstuvwxyz0123456789',
         'nested': ['Authorization: Bearer secret', 'plain text'],
-        'set': {'gho_abcdefghijklmnopqrstuvwxyz123456', 'safe'},
+        'set': {'gho_abcdefghijklmnopqrstuvwxyz0123456789', 'safe'},
       };
       final result = Redactor.redactObject(input) as Map;
       expect(result['token'], '[REDACTED]');

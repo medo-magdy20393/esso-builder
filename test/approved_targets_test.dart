@@ -30,11 +30,11 @@ void main() {
         supportsPublishRelease: true,
         outputKind: OutputKind.androidApk,
         expectedPackageId: 'com.example.app',
-        expectedCertSha256: 'AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB',
+        expectedCertSha256: 'AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99',
       );
       expect(target.outputKind, OutputKind.androidApk);
       expect(target.expectedPackageId, 'com.example.app');
-      expect(target.normalizedCert, 'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899aabb');
+      expect(target.normalizedCert, 'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899');
     });
 
     test('throws ArgumentError for androidApk missing cert', () {
@@ -63,7 +63,7 @@ void main() {
           approvedRef: 'main',
           supportsPublishRelease: false,
           outputKind: OutputKind.windowsZip,
-          expectedCertSha256: 'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899aabb',
+          expectedCertSha256: 'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899',
         ),
         throwsA(isA<AssertionError>()),
       );
@@ -125,7 +125,7 @@ void main() {
           supportsPublishRelease: true,
           outputKind: OutputKind.androidApk,
           expectedPackageId: 'com.example.app',
-          expectedCertSha256: 'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899aabb',
+          expectedCertSha256: 'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899',
         ),
       ]));
     });
