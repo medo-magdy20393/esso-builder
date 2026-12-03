@@ -34,7 +34,7 @@ void main() {
       );
       expect(target.outputKind, OutputKind.androidApk);
       expect(target.expectedPackageId, 'com.example.app');
-      expect(target._normalizedCert, 'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899aabb');
+      expect(target.normalizedCert, 'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899aabb');
     });
 
     test('throws ArgumentError for androidApk missing cert', () {

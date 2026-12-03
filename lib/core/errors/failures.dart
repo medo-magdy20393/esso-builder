@@ -66,3 +66,9 @@ class StorageCorruptedFailure extends Failure {
   @override
   String get localizationKey => 'errorStorageCorrupted';
 }
+
+class DownloadCancelledFailure extends Failure {
+  const DownloadCancelledFailure();
+  @override
+  String get localizationKey => 'downloadCancelled';
+}

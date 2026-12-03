@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -263,7 +264,7 @@ class OutputVerifier {
     await destDir.create(recursive: true);
     final input = InputFileStream(zipFile.path);
     try {
-      final archive = ZipDecoder().decodeStream(input);
+      final archive = ZipDecoder().decodeBuffer(input);
       if (archive.length > maxEntries) throw const ValidationFailure();
 
       final seen = <String>{};

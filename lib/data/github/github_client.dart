@@ -115,6 +115,7 @@ class GitHubClient {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
         return const NetworkFailure(isTimeout: true);
       case DioExceptionType.connectionError:
         return const NetworkFailure(isTimeout: false);

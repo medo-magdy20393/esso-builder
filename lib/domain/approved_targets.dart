@@ -14,7 +14,9 @@ class ApprovedTarget {
   final String? expectedPackageId;
   final String? expectedCertSha256;
 
-  const ApprovedTarget({
+  // Non-const: the validation asserts below evaluate method calls and
+  // closures, which are not allowed in a const constructor.
+  ApprovedTarget({
     required this.repoId,
     required this.owner,
     required this.repoName,
@@ -53,7 +55,7 @@ class ApprovedTarget {
 
   String get fullName => '$owner/$repoName';
 
-  String? get _normalizedCert {
+  String? get normalizedCert {
     if (expectedCertSha256 == null) return null;
     return expectedCertSha256!.replaceAll(':', '').replaceAll(' ', '').toLowerCase();
   }
@@ -71,7 +73,7 @@ class ApprovedTarget {
           supportsPublishRelease == other.supportsPublishRelease &&
           outputKind == other.outputKind &&
           expectedPackageId == other.expectedPackageId &&
-          _normalizedCert == other._normalizedCert;
+          normalizedCert == other.normalizedCert;
 
   @override
   int get hashCode => Object.hash(
@@ -83,14 +85,16 @@ class ApprovedTarget {
         supportsPublishRelease,
         outputKind,
         expectedPackageId,
-        _normalizedCert,
+        normalizedCert,
       );
 }
 
 class ApprovedTargetsRegistry {
   final List<ApprovedTarget> targets;
 
-  const ApprovedTargetsRegistry(this.targets) : assert(targets == List.unmodifiable(targets), 'targets must be an unmodifiable list');
+  // Non-const: the assert compares against List.unmodifiable(...), which is
+  // not a constant expression.
+  ApprovedTargetsRegistry(this.targets) : assert(targets == List.unmodifiable(targets), 'targets must be an unmodifiable list');
 
   ApprovedTarget? findByRepoId(int repoId) {
     try {

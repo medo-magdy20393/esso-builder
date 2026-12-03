@@ -14,7 +14,7 @@ import 'package:esso_builder/domain/approved_targets.dart';
 const _cert =
     '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
-const _windowsTarget = ApprovedTarget(
+final _windowsTarget = ApprovedTarget(
   repoId: 111,
   owner: 'o',
   repoName: 'stepshot',
@@ -24,7 +24,7 @@ const _windowsTarget = ApprovedTarget(
   outputKind: OutputKind.windowsZip,
 );
 
-const _apkTarget = ApprovedTarget(
+final _apkTarget = ApprovedTarget(
   repoId: 222,
   owner: 'o',
   repoName: 'apk-gallery',

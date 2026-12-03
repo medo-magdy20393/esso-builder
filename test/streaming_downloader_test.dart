@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,9 +81,9 @@ void main() {
     final adapter = FakeAdapter((options) async {
       return ResponseBody(
         Stream.fromIterable([
-          List<int>.filled(10, 1),
-          List<int>.filled(10, 2),
-          List<int>.filled(10, 3),
+          Uint8List.fromList(List<int>.filled(10, 1)),
+          Uint8List.fromList(List<int>.filled(10, 2)),
+          Uint8List.fromList(List<int>.filled(10, 3)),
         ]),
         200,
       );

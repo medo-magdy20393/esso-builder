@@ -8,12 +8,6 @@ import 'package:esso_builder/data/github/host_allowlist.dart';
 import 'package:esso_builder/data/github/streaming_downloader.dart';
 import 'package:esso_builder/data/session/account_session.dart';
 
-class DownloadCancelledFailure extends Failure {
-  const DownloadCancelledFailure();
-  @override
-  String get localizationKey => 'downloadCancelled';
-}
-
 enum StagingSourceKind { artifact, release }
 
 /// A downloaded-but-UNVERIFIED output (T10). Staging moves bytes only: the

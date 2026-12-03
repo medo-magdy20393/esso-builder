@@ -8,7 +8,7 @@ import 'package:esso_builder/ui/run_detail_screen.dart';
 const _cert =
     '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
-const _registry = ApprovedTargetsRegistry([
+final _registry = ApprovedTargetsRegistry([
   ApprovedTarget(
     repoId: 111,
     owner: 'o',

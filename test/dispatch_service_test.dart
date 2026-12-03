@@ -7,7 +7,7 @@ import 'package:esso_builder/domain/approved_targets.dart';
 
 import 'fake_adapter.dart';
 
-const _target = ApprovedTarget(
+final _target = ApprovedTarget(
   repoId: 111,
   owner: 'o',
   repoName: 'stepshot',
@@ -100,7 +100,7 @@ void main() {
   });
 
   test('publish on a non-publish target is rejected locally', () async {
-    const noPublish = ApprovedTarget(
+    final noPublish = ApprovedTarget(
       repoId: 222,
       owner: 'o',
       repoName: 'x',

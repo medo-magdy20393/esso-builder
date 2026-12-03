@@ -34,7 +34,8 @@ class FlutterSecureStorageSecretStore implements SecretStore {
       await clearCorrupted();
       throw StorageCorruptedFailure();
     }
-    rethrow;
+    // Non-corruption errors fall through: each caller's catch block
+    // rethrows the original error after this returns.
   }
 
   @override

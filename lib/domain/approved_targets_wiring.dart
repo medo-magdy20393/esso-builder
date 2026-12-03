@@ -20,7 +20,7 @@ const String _apkGalleryCertSha256 = ''; // TODO(evidence): G0.3 fingerprint
 
 ApprovedTargetsRegistry buildProductionRegistry() {
   if (!productionTargetsWired) {
-    return const ApprovedTargetsRegistry([]);
+    return ApprovedTargetsRegistry(const []);
   }
   return ApprovedTargetsRegistry(List.unmodifiable([
     ApprovedTarget(

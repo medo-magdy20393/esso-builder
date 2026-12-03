@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -204,9 +205,9 @@ void main() {
     test('cancellation deletes the partial file', () async {
       final dl = FakeAdapter((options) async => ResponseBody(
             Stream.fromIterable([
-              [1, 2],
-              [3, 4],
-              [5],
+              Uint8List.fromList([1, 2]),
+              Uint8List.fromList([3, 4]),
+              Uint8List.fromList([5]),
             ]),
             200,
           ));

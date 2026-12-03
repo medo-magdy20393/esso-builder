@@ -28,8 +28,9 @@ class Redactor {
       RegExp(r'ghr_[A-Za-z0-9]{36,}'),
     ];
 
+    var result = input;
     for (final pattern in patterns) {
-      result = input.replaceAllMapped(pattern, (match) => _redacted);
+      result = result.replaceAllMapped(pattern, (match) => _redacted);
     }
     return result;
   }
