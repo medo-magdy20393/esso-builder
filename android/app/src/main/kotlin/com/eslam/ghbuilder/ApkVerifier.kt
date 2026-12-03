@@ -13,7 +13,10 @@ object ApkVerifier {
         val file = File(path)
         if (!file.exists()) throw IllegalArgumentException("APK not found: $path")
 
-        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        // getPackageArchiveInfo is a Java platform method returning PackageInfo!;
+        // the trailing ?: cannot bind to the whole if/else chain (Elvis binds
+        // only to the last else-branch), so capture the chain then null-check.
+        val info: PackageManager.PackageInfo? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             pm.getPackageArchiveInfo(
                 path,
                 PackageManager.PackageInfoFlags.of(
@@ -26,7 +29,8 @@ object ApkVerifier {
         } else {
             @Suppress("DEPRECATION")
             pm.getPackageArchiveInfo(path, PackageManager.GET_SIGNATURES)
-        } ?: throw IllegalArgumentException("Could not parse APK: $path")
+        }
+        if (info == null) throw IllegalArgumentException("Could not parse APK: $path")
 
         val packageName = info.packageName
         val versionCode: Long = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

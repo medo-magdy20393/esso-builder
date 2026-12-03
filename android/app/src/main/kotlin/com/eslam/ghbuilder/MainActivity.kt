@@ -4,8 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -15,34 +13,38 @@ class MainActivity : FlutterActivity() {
     private var pendingSafResult: MethodChannel.Result? = null
     private var pendingSafSource: File? = null
 
-    private lateinit var safLauncher: ActivityResultLauncher<Intent>
+    companion object {
+        private const val REQUEST_CREATE_DOCUMENT = 1001
+    }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        safLauncher = registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) { result ->
-            val channelResult = pendingSafResult
-            val source = pendingSafSource
-            pendingSafResult = null
-            pendingSafSource = null
-            if (channelResult == null) return@registerForActivityResult
-            val uri: Uri? = result.data?.data
-            if (result.resultCode != Activity.RESULT_OK || uri == null || source == null) {
-                channelResult.success(false)
-                return@registerForActivityResult
-            }
-            Thread {
-                try {
-                    contentResolver.openOutputStream(uri)?.use { out ->
-                        source.inputStream().use { input -> input.copyTo(out) }
-                    }
-                    runOnUiThread { channelResult.success(true) }
-                } catch (e: Exception) {
-                    runOnUiThread { channelResult.success(false) }
-                }
-            }.start()
+    // registerForActivityResult is a ComponentActivity API; FlutterActivity
+    // extends plain Activity, so use the classic startActivityForResult /
+    // onActivityResult pair (deprecated but valid for this use).
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_CREATE_DOCUMENT) return
+        val channelResult = pendingSafResult
+        val source = pendingSafSource
+        pendingSafResult = null
+        pendingSafSource = null
+        if (channelResult == null) return
+        val uri: Uri? = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null || source == null) {
+            channelResult.success(false)
+            return
         }
+        Thread {
+            try {
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    source.inputStream().use { input -> input.copyTo(out) }
+                }
+                runOnUiThread { channelResult.success(true) }
+            } catch (e: Exception) {
+                runOnUiThread { channelResult.success(false) }
+            }
+        }.start()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -90,7 +92,8 @@ class MainActivity : FlutterActivity() {
                     type = "application/zip"
                     putExtra(Intent.EXTRA_TITLE, fileName)
                 }
-                safLauncher.launch(intent)
+                @Suppress("DEPRECATION")
+                startActivityForResult(intent, REQUEST_CREATE_DOCUMENT)
             } else {
                 result.notImplemented()
             }
