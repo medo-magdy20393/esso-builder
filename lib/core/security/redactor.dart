@@ -37,7 +37,7 @@ class Redactor {
 
   static String _redactAuthorizationHeaders(String input) {
     return input.replaceAllMapped(
-      RegExp(r'(?i)Authorization:\s*Bearer\s+[^\s]+'),
+      RegExp(r'Authorization:\s*Bearer\s+[^\s]+', caseSensitive: false),
       (match) => 'Authorization: Bearer $_redacted',
     );
   }
