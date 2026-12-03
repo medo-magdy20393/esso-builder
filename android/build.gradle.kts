@@ -32,6 +32,9 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
+// CI retry trigger: run 47177636815 failed only on a transient Maven
+// Central 429 while resolving :gradle:compileGroovy dependencies — no code
+// change was needed, this comment re-triggers the pipeline.
 plugins {
     id("com.android.application") version "8.7.3" apply false
     id("org.jetbrains.kotlin.android") version "2.0.21" apply false
