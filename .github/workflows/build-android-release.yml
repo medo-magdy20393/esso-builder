@@ -58,7 +58,10 @@ jobs:
 
       - name: Android unit tests
         working-directory: android
-        run: ./gradlew testDebugUnitTest
+        # settings.gradle.kts reads flutterSdkPath from Gradle properties;
+        # bare gradlew has no other source for it (the Flutter tool normally
+        # supplies it). FLUTTER_ROOT is set by flutter-action.
+        run: ./gradlew testDebugUnitTest -PflutterSdkPath="$FLUTTER_ROOT"
 
   build:
     needs: test
