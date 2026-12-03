@@ -289,8 +289,8 @@ class OutputVerifier {
         if (entry.size > maxSingleFileBytes) {
           throw const ValidationFailure();
         }
-        if (entry.compressSize > 0 &&
-            entry.size / entry.compressSize > maxCompressionRatio) {
+        if (entry.compressedSize > 0 &&
+            entry.size / entry.compressedSize > maxCompressionRatio) {
           throw const ValidationFailure();
         }
 
