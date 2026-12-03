@@ -13,6 +13,8 @@ pluginManagement {
     }
 }
 
+includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+
 rootProject.name = "esso_builder"
 // The root project's build directory is set in the root build.gradle.kts
 // (settings scripts have no `layout` on rootProject).
