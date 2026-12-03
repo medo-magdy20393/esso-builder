@@ -4,7 +4,30 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
-    val flutterSdkPath: String by settings
+    // flutterSdkPath is needed by the includeBuild below. It used to be a
+    // bare `String by settings` property, which only exists when gradlew is
+    // called with -PflutterSdkPath (the CI test job does that) — but
+    // `flutter build apk` never passes it, so the build job died at
+    // settings.gradle.kts:7. Resolve it from every source the Flutter tool
+    // provides, in order: -P flag, local.properties (written by the Flutter
+    // tool before it invokes Gradle), FLUTTER_ROOT env (set by
+    // flutter-action). This matches the standard Flutter template, which
+    // reads flutter.sdk out of local.properties.
+    val flutterSdkPath: String = run {
+        val fromProperty = providers.gradleProperty("flutterSdkPath").orNull
+        val fromLocalProperties = run {
+            val props = java.util.Properties()
+            val file = File(settingsDir, "local.properties")
+            if (file.exists()) {
+                file.inputStream().use { props.load(it) }
+                props.getProperty("flutter.sdk")
+            } else {
+                null
+            }
+        }
+        fromProperty ?: fromLocalProperties ?: System.getenv("FLUTTER_ROOT")
+            ?: error("flutterSdkPath not set: pass -PflutterSdkPath or set flutter.sdk in local.properties")
+    }
     val flutterGradlePluginVersion: String by settings
     plugins {
         id("dev.flutter.flutter-plugin-loader") version flutterGradlePluginVersion
