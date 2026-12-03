@@ -1,5 +1,6 @@
 package com.eslam.ghbuilder
 
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import java.io.File
@@ -16,7 +17,7 @@ object ApkVerifier {
         // getPackageArchiveInfo is a Java platform method returning PackageInfo!;
         // the trailing ?: cannot bind to the whole if/else chain (Elvis binds
         // only to the last else-branch), so capture the chain then null-check.
-        val info: PackageManager.PackageInfo? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val info: PackageInfo? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             pm.getPackageArchiveInfo(
                 path,
                 PackageManager.PackageInfoFlags.of(
