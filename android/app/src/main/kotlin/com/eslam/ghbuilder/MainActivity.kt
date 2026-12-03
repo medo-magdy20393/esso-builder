@@ -1,0 +1,101 @@
+package com.eslam.ghbuilder
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+
+class MainActivity : FlutterActivity() {
+    private var pendingSafResult: MethodChannel.Result? = null
+    private var pendingSafSource: File? = null
+
+    private lateinit var safLauncher: ActivityResultLauncher<Intent>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        safLauncher = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            val channelResult = pendingSafResult
+            val source = pendingSafSource
+            pendingSafResult = null
+            pendingSafSource = null
+            if (channelResult == null) return@registerForActivityResult
+            val uri: Uri? = result.data?.data
+            if (result.resultCode != Activity.RESULT_OK || uri == null || source == null) {
+                channelResult.success(false)
+                return@registerForActivityResult
+            }
+            Thread {
+                try {
+                    contentResolver.openOutputStream(uri)?.use { out ->
+                        source.inputStream().use { input -> input.copyTo(out) }
+                    }
+                    runOnUiThread { channelResult.success(true) }
+                } catch (e: Exception) {
+                    runOnUiThread { channelResult.success(false) }
+                }
+            }.start()
+        }
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "esso_builder/apk_verifier"
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "verifyApk") {
+                val path = call.argument<String>("path")
+                if (path == null) {
+                    result.error("bad_args", "path is required", null)
+                    return@setMethodCallHandler
+                }
+                try {
+                    result.success(ApkVerifier.verify(path, packageManager))
+                } catch (e: Exception) {
+                    result.error("verify_failed", e.message, null)
+                }
+            } else {
+                result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "esso_builder/saf_export"
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "exportFile") {
+                val sourcePath = call.argument<String>("sourcePath")
+                val fileName = call.argument<String>("fileName")
+                if (sourcePath == null || fileName == null) {
+                    result.error("bad_args", "sourcePath and fileName are required", null)
+                    return@setMethodCallHandler
+                }
+                if (pendingSafResult != null) {
+                    result.error("busy", "another export is in progress", null)
+                    return@setMethodCallHandler
+                }
+                pendingSafResult = result
+                pendingSafSource = File(sourcePath)
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/zip"
+                    putExtra(Intent.EXTRA_TITLE, fileName)
+                }
+                safLauncher.launch(intent)
+            } else {
+                result.notImplemented()
+            }
+        }
+
+        ApkInstallerChannels.register(this, flutterEngine)
+    }
+}

@@ -1,0 +1,207 @@
+{
+  "@@locale": "ar",
+  "appTitle": "إيسو بيلدر",
+  "@appTitle": {
+    "description": "Application title shown in the app bar"
+  },
+  "homePlaceholder": "مرحباً بك في إيسو بيلدر. قم بتكوين أهداف البناء في الإعدادات.",
+  "@homePlaceholder": {
+    "description": "Placeholder text shown on the home screen"
+  },
+  "settingsTitle": "الإعدادات",
+  "@settingsTitle": {
+    "description": "Title of the settings screen"
+  },
+  "languageLabel": "اللغة",
+  "@languageLabel": {
+    "description": "Label for the language selection setting"
+  },
+  "languageArabic": "العربية",
+  "@languageArabic": {
+    "description": "Arabic language option label"
+  },
+  "languageEnglish": "الإنجليزية",
+  "@languageEnglish": {
+    "description": "English language option label"
+  },
+  "errorUnauthenticated": "مطلوب مصادقة. يرجى تسجيل الدخول مرة أخرى.",
+  "@errorUnauthenticated": {
+    "description": "Error message for unauthenticated failure"
+  },
+  "errorForbidden": "الوصول مرفوض. ليس لديك إذن لتنفيذ هذا الإجراء.",
+  "@errorForbidden": {
+    "description": "Error message for forbidden failure"
+  },
+  "errorForbiddenMissingActionsWrite": "الوصول مرفوض. الرمز المميز يفتقر إلى نطاق 'actions:write' المطلوب لإرسال سير العمل.",
+  "@errorForbiddenMissingActionsWrite": {
+    "description": "Error message for forbidden failure with missing actions:write hint"
+  },
+  "errorNotFound": "المورد المطلوب غير موجود.",
+  "@errorNotFound": {
+    "description": "Error message for not found failure"
+  },
+  "errorRateLimit": "تم تجاوز حد المعدل. يرجى المحاولة مرة أخرى لاحقاً.",
+  "@errorRateLimit": {
+    "description": "Error message for rate limit failure"
+  },
+  "errorRateLimitRetryAfter": "تم تجاوز حد المعدل. أعد المحاولة بعد {retryAfter} ثانية.",
+  "@errorRateLimitRetryAfter": {
+    "description": "Error message for rate limit failure with retry after duration",
+    "placeholders": {
+      "retryAfter": {
+        "type": "int",
+        "format": "duration"
+      }
+    }
+  },
+  "errorValidation": "فشل التحقق. يرجى التحقق من المدخلات.",
+  "@errorValidation": {
+    "description": "Error message for validation failure"
+  },
+  "errorConflict": "تم اكتشاف تعارض. تم تعديل المورد من قبل عملية أخرى.",
+  "@errorConflict": {
+    "description": "Error message for conflict failure"
+  },
+  "errorNetwork": "خطأ في الشبكة. يرجى التحقق من اتصالك.",
+  "@errorNetwork": {
+    "description": "Error message for network failure"
+  },
+  "errorNetworkTimeout": "انتهت مهلة طلب الشبكة. يرجى المحاولة مرة أخرى.",
+  "@errorNetworkTimeout": {
+    "description": "Error message for network timeout failure"
+  },
+  "errorServer": "خطأ في الخادم. يرجى المحاولة مرة أخرى لاحقاً.",
+  "@errorServer": {
+    "description": "Error message for server failure"
+  },
+  "errorStorage": "خطأ في التخزين. يرجى المحاولة مرة أخرى.",
+  "@errorStorage": {
+    "description": "Error message for storage failure"
+  },
+  "errorStorageCorrupted": "التخزين الآمن تالف. سيقوم التطبيق بإعادة تعيين بيانات الاعتماد الخاصة بك.",
+  "@errorStorageCorrupted": {
+    "description": "Error message for storage corrupted failure"
+  },
+  "storageCorruptedNotice": "كان التخزين الآمن تالفاً وتم مسحه. يرجى تسجيل الدخول مرة أخرى.",
+  "@storageCorruptedNotice": {
+    "description": "Notice shown when storage corruption is detected and cleared"
+  },
+  "retry": "إعادة المحاولة",
+  "@retry": {
+    "description": "Retry button label"
+  },
+  "ok": "موافق",
+  "@ok": {
+    "description": "OK button label"
+  },
+  "signInTitle": "تسجيل الدخول إلى GitHub",
+  "signInHint": "الصق رمز وصول شخصي دقيق الصلاحيات. يُحفظ فقط في مخزن مفاتيح الجهاز ولا يغادر الهاتف إلا إلى api.github.com.",
+  "tokenFieldLabel": "رمز الوصول الشخصي",
+  "pasteToken": "لصق",
+  "useToken": "استخدام الرمز",
+  "clipboardEmpty": "الحافظة فارغة — انسخ الرمز أولاً.",
+  "tokenFromClipboard": "تم استلام الرمز من الحافظة (تم مسح الحافظة).",
+  "signedInAs": "تم تسجيل الدخول باسم {login}",
+  "@signedInAs": {
+    "description": "Shows the signed-in GitHub login",
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "updateToken": "تدوير الرمز (نفس الحساب):",
+  "signOut": "تسجيل الخروج",
+  "selectRepo": "اختيار مستودع",
+  "selectRepoTitle": "اختر مستودعاً",
+  "repoNotApproved": "ليس هدف بناء معتمداً",
+  "noRepos": "لا توجد مستودعات لهذا الحساب.",
+  "dispatch": "بدء البناء",
+  "cancel": "إلغاء",
+  "dispatchConfirmTitle": "بدء هذا البناء؟",
+  "dispatchConfirmBody": "المستودع: {repo}\nسير العمل: {workflow}\nالفرع: {ref}\nنشر إصدار: {publish}",
+  "@dispatchConfirmBody": {
+    "description": "Dispatch confirmation details",
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      },
+      "workflow": {
+        "type": "String"
+      },
+      "ref": {
+        "type": "String"
+      },
+      "publish": {
+        "type": "String"
+      }
+    }
+  },
+  "publishOn": "نعم",
+  "publishOff": "لا",
+  "publishReleaseLabel": "نشر إصدار GitHub عند نجاح البناء",
+  "dispatchRefMismatch": "الفرع الافتراضي للمستودع لا يطابق الفرع المعتمد، لذا البدء معطّل.",
+  "dispatchStarted": "بدأت الجولة #{runId}.",
+  "@dispatchStarted": {
+    "description": "Dispatch success message",
+    "placeholders": {
+      "runId": {
+        "type": "int"
+      }
+    }
+  },
+  "dispatchUnknown": "طلب البدء ربما بدأ جولة وربما لا. لا تبدأ مرة أخرى — تحقق أولاً.",
+  "dispatchCheckNow": "تحقق الآن",
+  "errorGeneric": "حدث خطأ ما. حاول مرة أخرى.",
+  "runDetails": "تفاصيل الجولة",
+  "jobsTitle": "المهام",
+  "waitingApproval": "في انتظار الموافقة",
+  "waitingApprovalBody": "هذه الجولة متوقفة حتى تتم الموافقة على حماية البيئة في GitHub. افتح الجولة في المتصفح للموافقة:",
+  "statusQueued": "في الانتظار",
+  "statusInProgress": "قيد التنفيذ",
+  "statusCompleted": "اكتملت",
+  "statusWaiting": "بانتظار الموافقة",
+  "conclusionSuccess": "نجاح",
+  "conclusionFailure": "فشل",
+  "conclusionCancelled": "تم الإلغاء",
+  "failedStep": "الخطوة الفاشلة: {step}",
+  "@failedStep": {
+    "description": "Names the first failed step",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "viewLog": "عرض نهاية السجل",
+  "logTruncated": "يتم عرض نهاية السجل فقط (تم حذف الأسطر الأقدم).",
+  "rerun": "إعادة التشغيل",
+  "rerunStarted": "تم طلب إعادة التشغيل.",
+  "viewRun": "عرض الجولة",
+  "outputsTitle": "المخرجات",
+  "artifactsTitle": "مصنوعات الجولة",
+  "releasesTitle": "الإصدارات",
+  "stageDownload": "تنزيل",
+  "stagedNote": "تم التنزيل — التحقق يحدث في الخطوة التالية.",
+  "expiredBadge": "منتهي",
+  "downloadCancelled": "تم إلغاء التنزيل.",
+  "verify": "تحقق",
+  "verifiedTitle": "المخرجات المتحقق منها",
+  "installEligible": "تم التحقق — مؤهل للتثبيت",
+  "windowsExportNote": "بناء Windows متحقق منه — صدّر ملف ZIP لاستخدامه على الكمبيوتر.",
+  "exportZip": "تصدير ZIP",
+  "install": "تثبيت / تحديث",
+  "installWaiting": "في انتظار مثبّت النظام…",
+  "installSuccess": "تم التثبيت بنجاح.",
+  "installAborted": "تم إلغاء التثبيت.",
+  "installBlocked": "تم حظر التثبيت. تحقق من إذن مصدر التثبيت وأي سياسات للجهاز ثم أعد المحاولة.",
+  "installConflict": "تعارض في التثبيت — التطبيق الحالي موقّع بمفتاح مختلف.",
+  "installIncompatible": "هذا البناء غير متوافق مع الجهاز.",
+  "installInvalid": "ملف APK غير صالح.",
+  "installStorage": "لا توجد مساحة تخزين كافية.",
+  "installUnknown": "فشل التثبيت لسبب غير معروف.",
+  "installPermissionTitle": "السماح بالتثبيت من هذا التطبيق",
+  "installPermissionBody": "يحتاج Android إلى إذنك قبل أن يثبّت Esso Builder الحزم. افتح الإعدادات واسمح بذلك ثم عد واضغط إعادة المحاولة.",
+  "openSettings": "فتح الإعدادات",
+  "retryInstall": "إعادة المحاولة"
+}

@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    val flutterSdkPath: String by settings
+    val flutterGradlePluginVersion: String by settings
+    plugins {
+        id("dev.flutter.flutter-plugin-loader") version flutterGradlePluginVersion
+        id("com.android.application") version "8.7.3" apply false
+        id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+    }
+}
+
+rootProject.name = "esso_builder"
+rootProject.buildDir = "../build"
+
+include(":app")

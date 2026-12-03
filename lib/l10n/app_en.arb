@@ -1,0 +1,207 @@
+{
+  "@@locale": "en",
+  "appTitle": "Esso Builder",
+  "@appTitle": {
+    "description": "Application title shown in the app bar"
+  },
+  "homePlaceholder": "Welcome to Esso Builder. Configure your build targets in Settings.",
+  "@homePlaceholder": {
+    "description": "Placeholder text shown on the home screen"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen"
+  },
+  "languageLabel": "Language",
+  "@languageLabel": {
+    "description": "Label for the language selection setting"
+  },
+  "languageArabic": "Arabic",
+  "@languageArabic": {
+    "description": "Arabic language option label"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "English language option label"
+  },
+  "errorUnauthenticated": "Authentication required. Please sign in again.",
+  "@errorUnauthenticated": {
+    "description": "Error message for unauthenticated failure"
+  },
+  "errorForbidden": "Access forbidden. You do not have permission to perform this action.",
+  "@errorForbidden": {
+    "description": "Error message for forbidden failure"
+  },
+  "errorForbiddenMissingActionsWrite": "Access forbidden. The token is missing the 'actions:write' scope required for workflow dispatch.",
+  "@errorForbiddenMissingActionsWrite": {
+    "description": "Error message for forbidden failure with missing actions:write hint"
+  },
+  "errorNotFound": "The requested resource was not found.",
+  "@errorNotFound": {
+    "description": "Error message for not found failure"
+  },
+  "errorRateLimit": "Rate limit exceeded. Please try again later.",
+  "@errorRateLimit": {
+    "description": "Error message for rate limit failure"
+  },
+  "errorRateLimitRetryAfter": "Rate limit exceeded. Retry after {retryAfter} seconds.",
+  "@errorRateLimitRetryAfter": {
+    "description": "Error message for rate limit failure with retry after duration",
+    "placeholders": {
+      "retryAfter": {
+        "type": "int",
+        "format": "duration"
+      }
+    }
+  },
+  "errorValidation": "Validation failed. Please check your input.",
+  "@errorValidation": {
+    "description": "Error message for validation failure"
+  },
+  "errorConflict": "Conflict detected. The resource has been modified by another process.",
+  "@errorConflict": {
+    "description": "Error message for conflict failure"
+  },
+  "errorNetwork": "Network error. Please check your connection.",
+  "@errorNetwork": {
+    "description": "Error message for network failure"
+  },
+  "errorNetworkTimeout": "Network request timed out. Please try again.",
+  "@errorNetworkTimeout": {
+    "description": "Error message for network timeout failure"
+  },
+  "errorServer": "Server error. Please try again later.",
+  "@errorServer": {
+    "description": "Error message for server failure"
+  },
+  "errorStorage": "Storage error. Please try again.",
+  "@errorStorage": {
+    "description": "Error message for storage failure"
+  },
+  "errorStorageCorrupted": "Secure storage is corrupted. The app will reset your credentials.",
+  "@errorStorageCorrupted": {
+    "description": "Error message for storage corrupted failure"
+  },
+  "storageCorruptedNotice": "Secure storage was corrupted and has been cleared. Please sign in again.",
+  "@storageCorruptedNotice": {
+    "description": "Notice shown when storage corruption is detected and cleared"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Retry button label"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "OK button label"
+  },
+  "signInTitle": "GitHub sign-in",
+  "signInHint": "Paste a fine-grained personal access token. It is stored only in the device keystore and never leaves the phone except to api.github.com.",
+  "tokenFieldLabel": "Personal access token",
+  "pasteToken": "Paste",
+  "useToken": "Use token",
+  "clipboardEmpty": "Clipboard is empty — copy your token first.",
+  "tokenFromClipboard": "Token received from clipboard (clipboard cleared).",
+  "signedInAs": "Signed in as {login}",
+  "@signedInAs": {
+    "description": "Shows the signed-in GitHub login",
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "updateToken": "Rotate token (same account):",
+  "signOut": "Sign out",
+  "selectRepo": "Select repository",
+  "selectRepoTitle": "Choose a repository",
+  "repoNotApproved": "Not an approved build target",
+  "noRepos": "No repositories found for this account.",
+  "dispatch": "Dispatch build",
+  "cancel": "Cancel",
+  "dispatchConfirmTitle": "Start this build?",
+  "dispatchConfirmBody": "Repository: {repo}\nWorkflow: {workflow}\nRef: {ref}\nPublish release: {publish}",
+  "@dispatchConfirmBody": {
+    "description": "Dispatch confirmation details",
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      },
+      "workflow": {
+        "type": "String"
+      },
+      "ref": {
+        "type": "String"
+      },
+      "publish": {
+        "type": "String"
+      }
+    }
+  },
+  "publishOn": "yes",
+  "publishOff": "no",
+  "publishReleaseLabel": "Publish a GitHub Release when the build succeeds",
+  "dispatchRefMismatch": "The repository default branch does not match the approved ref, so dispatch is disabled.",
+  "dispatchStarted": "Run #{runId} started.",
+  "@dispatchStarted": {
+    "description": "Dispatch success message",
+    "placeholders": {
+      "runId": {
+        "type": "int"
+      }
+    }
+  },
+  "dispatchUnknown": "The dispatch request may or may not have started a run. Do NOT dispatch again — check first.",
+  "dispatchCheckNow": "Check now",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "runDetails": "Run details",
+  "jobsTitle": "Jobs",
+  "waitingApproval": "Waiting for approval",
+  "waitingApprovalBody": "This run is paused until the environment protection is approved on GitHub. Open the run in a browser to approve it:",
+  "statusQueued": "Queued",
+  "statusInProgress": "In progress",
+  "statusCompleted": "Completed",
+  "statusWaiting": "Waiting",
+  "conclusionSuccess": "Success",
+  "conclusionFailure": "Failure",
+  "conclusionCancelled": "Cancelled",
+  "failedStep": "Failed step: {step}",
+  "@failedStep": {
+    "description": "Names the first failed step",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "viewLog": "View log tail",
+  "logTruncated": "Showing the end of the log only (older lines were dropped).",
+  "rerun": "Re-run",
+  "rerunStarted": "Re-run requested.",
+  "viewRun": "View run",
+  "outputsTitle": "Outputs",
+  "artifactsTitle": "Run artifacts",
+  "releasesTitle": "Releases",
+  "stageDownload": "Download",
+  "stagedNote": "Staged — verification happens in the next step.",
+  "expiredBadge": "Expired",
+  "downloadCancelled": "Download cancelled.",
+  "verify": "Verify",
+  "verifiedTitle": "Verified outputs",
+  "installEligible": "Verified — install eligible",
+  "windowsExportNote": "Verified Windows build — export the ZIP to use on your PC.",
+  "exportZip": "Export ZIP",
+  "install": "Install / Update",
+  "installWaiting": "Waiting for the system installer…",
+  "installSuccess": "Installed successfully.",
+  "installAborted": "Installation was cancelled.",
+  "installBlocked": "Installation blocked. Check the install-source permission and any device policy, then retry.",
+  "installConflict": "Installation conflict — the existing app was signed with a different key.",
+  "installIncompatible": "This build is not compatible with the device.",
+  "installInvalid": "The APK file is invalid.",
+  "installStorage": "Not enough storage space.",
+  "installUnknown": "Installation failed for an unknown reason.",
+  "installPermissionTitle": "Allow installs from this app",
+  "installPermissionBody": "Android needs your permission before Esso Builder can install packages. Open Settings, allow it, then come back and tap Retry.",
+  "openSettings": "Open Settings",
+  "retryInstall": "Retry"
+}
