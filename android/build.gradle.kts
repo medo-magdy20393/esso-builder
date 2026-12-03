@@ -32,11 +32,20 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// No plugins{} block in the root build file: the root project applies no
-// plugins itself. Declaring dev.flutter.flutter-gradle-plugin here with
-// `apply false` breaks settings evaluation — that plugin is not on the
-// Plugin Portal (it ships inside the Flutter SDK's included build), so the
-// build fails with "Error resolving plugin [id:
-// 'dev.flutter.flutter-gradle-plugin']" (run 47180794001). Plugin versions
-// for the app module are declared in settings.gradle.kts pluginManagement;
-// the app applies them by id.
+// Plugin version declarations for the app module live here (apply false).
+// app/build.gradle.kts applies `com.android.application` and
+// `kotlin-android` by bare id with no version, so those versions must be
+// declared in this build — the settings pluginManagement block alone does
+// not satisfy them (run 47181462294: "Plugin [id: 'kotlin-android'] was
+// not found ... plugin dependency must include a version number").
+// Do NOT add dev.flutter.flutter-gradle-plugin here: it is not on the
+// Plugin Portal (it ships inside the Flutter SDK's included build), so
+// declaring it with apply false breaks settings evaluation with
+// "Error resolving plugin [id: 'dev.flutter.flutter-gradle-plugin']"
+// (run 47180794001). Its version is declared in settings.gradle.kts
+// pluginManagement, where the app's `dev.flutter.flutter-gradle-plugin`
+// application resolves it from the included build.
+plugins {
+    id("com.android.application") version "8.7.3" apply false
+    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+}
