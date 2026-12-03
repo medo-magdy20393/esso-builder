@@ -16,7 +16,7 @@ allprojects {
     }
 }
 
-rootProject.buildDir = "../build"
+rootProject.layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("../build"))
 rootProject.ext.set("compileSdk", 35)
 rootProject.ext.set("minSdk", 26)
 rootProject.ext.set("targetSdk", 35)

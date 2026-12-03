@@ -14,6 +14,6 @@ pluginManagement {
 }
 
 rootProject.name = "esso_builder"
-rootProject.buildDir = "../build"
+rootProject.layout.buildDirectory.set(file("../build"))
 
 include(":app")
