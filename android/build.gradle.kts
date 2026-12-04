@@ -45,7 +45,17 @@ tasks.register<Delete>("clean") {
 // (run 47180794001). Its version is declared in settings.gradle.kts
 // pluginManagement, where the app's `dev.flutter.flutter-gradle-plugin`
 // application resolves it from the included build.
+//
+// kotlin-android is declared here WITHOUT a version: Flutter 3.32's
+// flutter_tools Gradle plugin (now Kotlin-based, see the :gradle
+// compileKotlin task) already brings org.jetbrains.kotlin.android onto
+// the settings classloader with an unknown version, so requesting it with
+// a version fails at this line with "The request for this plugin could
+// not be satisfied because the plugin is already on the classpath with
+// an unknown version" (run 47394233579, head 30bdd5b). A version-less
+// declaration resolves from the classpath instead. AGP is NOT on that
+// classloader, so it keeps its explicit version.
 plugins {
     id("com.android.application") version "8.7.3" apply false
-    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+    id("org.jetbrains.kotlin.android") apply false
 }
