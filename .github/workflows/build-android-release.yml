@@ -112,10 +112,24 @@ jobs:
           echo "Building versionCode=$VERSION_CODE versionName=$VERSION_NAME"
 
       - name: Build unsigned release APK
+        # Diagnostic build (2026-12-04): assembleRelease keeps dying with a
+        # bare com/android/build/OutputFile NoClassDefFoundError and the
+        # Flutter tool hides the Gradle stack trace, so build with gradlew
+        # directly with --stacktrace, the same way the test job above does.
+        # pub get runs first because the build job cannot rely on the
+        # Flutter tool's implicit one anymore; local.properties gets the
+        # flutter.* keys the tool normally writes (VERSION_CODE/VERSION_NAME
+        # env from the Compute CI version step still wins in
+        # app/build.gradle.kts). The root build file redirects outputs, so
+        # the APK lands in build/app/outputs/apk/release/.
         run: |
-          flutter build apk --release
-          test -f build/app/outputs/flutter-apk/app-release.apk
-          cp build/app/outputs/flutter-apk/app-release.apk app-release-unsigned.apk
+          flutter pub get
+          printf 'sdk.dir=%s\nflutter.sdk=%s\nflutter.buildMode=release\nflutter.versionName=%s\nflutter.versionCode=%s\n' "$ANDROID_HOME" "$FLUTTER_ROOT" "$VERSION_NAME" "$VERSION_CODE" > android/local.properties
+          cd android
+          ./gradlew :app:assembleRelease -PflutterSdkPath="$FLUTTER_ROOT" --stacktrace
+          cd ..
+          test -f build/app/outputs/apk/release/app-release.apk
+          cp build/app/outputs/apk/release/app-release.apk app-release-unsigned.apk
 
       - name: Generate pre-sign manifest and hashes
         id: hashes
