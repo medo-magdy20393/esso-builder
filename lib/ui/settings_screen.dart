@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:esso_builder/l10n/generated/app_localizations.dart';
+import 'package:esso_builder/core/errors/failures.dart';
 import 'package:esso_builder/core/settings/settings_provider.dart';
 import 'package:esso_builder/data/session/account_session.dart';
 import 'package:esso_builder/ui/repo_selection_screen.dart';
@@ -68,8 +69,24 @@ class SessionSection extends ConsumerWidget {
         }
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.errorUnauthenticated)),
+          // Diagnostic build (2026-12-06): show the REAL failure instead of
+          // always blaming authentication — the generic message hid network,
+          // storage and server failures behind "sign in again".
+          final detail = e is Failure
+              ? '${e.runtimeType} [${e.localizationKey}]'
+              : '${e.runtimeType}: $e';
+          await showDialog<void>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(l10n.errorGeneric),
+              content: SingleChildScrollView(child: Text(detail)),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
           );
         }
       }
