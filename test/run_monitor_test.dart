@@ -113,3 +113,6 @@ void main() {
     });
   });
 }
+
+// Re-trigger note (2026-12-10): comment-only change to re-run the Release
+// workflow after the previous run failed on a Maven Central 429.
