@@ -116,3 +116,5 @@ void main() {
 
 // Re-trigger note (2026-12-10): comment-only change to re-run the Release
 // workflow after the previous run failed on a Maven Central 429.
+// Re-trigger #2 (2026-12-10): the previous Release test job failed at
+// Gradle plugin resolution with Maven Central 429s. Comment-only again.
