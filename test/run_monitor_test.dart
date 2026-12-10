@@ -71,7 +71,7 @@ void main() {
         }
         if (options.uri.path.contains('/runs/5/logs')) {
           return ResponseBody.fromString('', 302, headers: {
-            'location': ['https://logs.example.com/run-logs']
+            'location': ['https://productionresultssa7.blob.core.windows.net/run-logs']
           });
         }
         return jsonBody('{}', 500);
@@ -94,7 +94,7 @@ void main() {
       final apiAdapter = FakeAdapter((options) async {
         if (options.uri.path.contains('/jobs/')) {
           return ResponseBody.fromString('', 302, headers: {
-            'location': ['https://logs.example.com/job-logs']
+            'location': ['https://productionresultssa7.blob.core.windows.net/job-logs']
           });
         }
         runLogsCalled = true;

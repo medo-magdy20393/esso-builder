@@ -37,10 +37,17 @@ class MainActivity : FlutterActivity() {
         }
         Thread {
             try {
-                contentResolver.openOutputStream(uri)?.use { out ->
-                    source.inputStream().use { input -> input.copyTo(out) }
+                val out = contentResolver.openOutputStream(uri)
+                if (out == null) {
+                    // A null stream means nothing was written; reporting
+                    // success would claim an export that never happened.
+                    runOnUiThread { channelResult.success(false) }
+                } else {
+                    out.use { stream ->
+                        source.inputStream().use { input -> input.copyTo(stream) }
+                    }
+                    runOnUiThread { channelResult.success(true) }
                 }
-                runOnUiThread { channelResult.success(true) }
             } catch (e: Exception) {
                 runOnUiThread { channelResult.success(false) }
             }

@@ -166,6 +166,20 @@ class GitHubClient {
     throw failureForResponse(response);
   }
 
+  /// Runs a JSON parsing closure over a response body. A malformed body
+  /// (wrong shape, wrong field types) makes the casts/decoders inside
+  /// throw TypeError / FormatException; convert those into the typed
+  /// [Failure] hierarchy so callers only ever handle Failure.
+  T _parseJson<T>(T Function() parse) {
+    try {
+      return parse();
+    } on TypeError {
+      throw const ServerFailure();
+    } on FormatException {
+      throw const ServerFailure();
+    }
+  }
+
   Future<Response<dynamic>> _request(String method, Uri uri,
       {Object? data}) async {
     final token = await _tokenResolver(context);
@@ -187,7 +201,8 @@ class GitHubClient {
 
   Future<GitHubUser> getCurrentUser() async {
     final response = await _request('GET', apiUri('/user'));
-    return GitHubUser.fromJson(response.data as Map<String, dynamic>);
+    return _parseJson(
+        () => GitHubUser.fromJson(response.data as Map<String, dynamic>));
   }
 
   Future<GitHubRepo> getRepo(String owner, String name) async {
@@ -195,7 +210,8 @@ class GitHubClient {
         'GET',
         apiUri(
             '/repos/${Uri.encodeComponent(owner)}/${Uri.encodeComponent(name)}'));
-    return GitHubRepo.fromJson(response.data as Map<String, dynamic>);
+    return _parseJson(
+        () => GitHubRepo.fromJson(response.data as Map<String, dynamic>));
   }
 
   /// Lists repos owned by the authenticated user, following Link-header
@@ -209,10 +225,12 @@ class GitHubClient {
     });
     while (next != null) {
       final response = await _request('GET', next);
-      final items = response.data as List<dynamic>;
-      for (final item in items) {
-        repos.add(GitHubRepo.fromJson(item as Map<String, dynamic>));
-      }
+      repos.addAll(_parseJson(() {
+        final items = response.data as List<dynamic>;
+        return items
+            .map((item) => GitHubRepo.fromJson(item as Map<String, dynamic>))
+            .toList();
+      }));
       next = _nextPageUri(response.headers.value('link'));
     }
     return repos;
@@ -296,11 +314,13 @@ class GitHubClient {
         },
       ),
     );
-    final data = response.data as Map<String, dynamic>;
-    final runs = data['workflow_runs'] as List<dynamic>;
-    return runs
-        .map((r) => WorkflowRun.fromJson(r as Map<String, dynamic>))
-        .toList();
+    return _parseJson(() {
+      final data = response.data as Map<String, dynamic>;
+      final runs = data['workflow_runs'] as List<dynamic>;
+      return runs
+          .map((r) => WorkflowRun.fromJson(r as Map<String, dynamic>))
+          .toList();
+    });
   }
 
   Future<WorkflowRun> getWorkflowRun({
@@ -313,7 +333,8 @@ class GitHubClient {
       apiUri(
           '/repos/${Uri.encodeComponent(owner)}/${Uri.encodeComponent(repo)}/actions/runs/$runId'),
     );
-    return WorkflowRun.fromJson(response.data as Map<String, dynamic>);
+    return _parseJson(
+        () => WorkflowRun.fromJson(response.data as Map<String, dynamic>));
   }
 
   Future<List<WorkflowJob>> listRunJobs({
@@ -327,11 +348,13 @@ class GitHubClient {
           '/repos/${Uri.encodeComponent(owner)}/${Uri.encodeComponent(repo)}/actions/runs/$runId/jobs',
           const {'per_page': '100'}),
     );
-    final data = response.data as Map<String, dynamic>;
-    final jobs = data['jobs'] as List<dynamic>;
-    return jobs
-        .map((j) => WorkflowJob.fromJson(j as Map<String, dynamic>))
-        .toList();
+    return _parseJson(() {
+      final data = response.data as Map<String, dynamic>;
+      final jobs = data['jobs'] as List<dynamic>;
+      return jobs
+          .map((j) => WorkflowJob.fromJson(j as Map<String, dynamic>))
+          .toList();
+    });
   }
 
   /// Returns the redirect Location of a logs endpoint without following it
@@ -395,13 +418,16 @@ class GitHubClient {
             '/repos/${Uri.encodeComponent(owner)}/${Uri.encodeComponent(repo)}/actions/runs/$runId/artifacts',
             {'per_page': '100', 'page': '$page'}),
       );
-      final data = response.data as Map<String, dynamic>;
-      final batch = (data['artifacts'] as List<dynamic>)
-          .map((a) => RunArtifact.fromJson(a as Map<String, dynamic>))
-          .toList();
-      artifacts.addAll(batch);
-      final total = data['total_count'] as int? ?? artifacts.length;
-      if (artifacts.length >= total || batch.isEmpty) break;
+      final parsed = _parseJson(() {
+        final data = response.data as Map<String, dynamic>;
+        final batch = (data['artifacts'] as List<dynamic>)
+            .map((a) => RunArtifact.fromJson(a as Map<String, dynamic>))
+            .toList();
+        return (batch: batch, totalCount: data['total_count'] as int?);
+      });
+      artifacts.addAll(parsed.batch);
+      final total = parsed.totalCount ?? artifacts.length;
+      if (artifacts.length >= total || parsed.batch.isEmpty) break;
       page++;
     }
     return artifacts;
@@ -431,9 +457,9 @@ class GitHubClient {
             '/repos/${Uri.encodeComponent(owner)}/${Uri.encodeComponent(repo)}/releases',
             {'per_page': '100', 'page': '$page'}),
       );
-      final batch = (response.data as List<dynamic>)
+      final batch = _parseJson(() => (response.data as List<dynamic>)
           .map((r) => GitHubRelease.fromJson(r as Map<String, dynamic>))
-          .toList();
+          .toList());
       releases.addAll(batch);
       if (batch.length < 100) break;
       page++;
@@ -454,8 +480,9 @@ class GitHubClient {
       apiUri(
           '/repos/${Uri.encodeComponent(owner)}/${Uri.encodeComponent(repo)}/git/ref/tags/${Uri.encodeComponent(tag)}'),
     );
-    var object = (refResponse.data as Map<String, dynamic>)['object']
-        as Map<String, dynamic>;
+    var object = _parseJson(() =>
+        (refResponse.data as Map<String, dynamic>)['object']
+            as Map<String, dynamic>);
     var depth = 0;
     while (object['type'] == 'tag') {
       depth++;
@@ -465,11 +492,12 @@ class GitHubClient {
         apiUri(
             '/repos/${Uri.encodeComponent(owner)}/${Uri.encodeComponent(repo)}/git/tags/${object['sha']}'),
       );
-      object = (tagResponse.data as Map<String, dynamic>)['object']
-          as Map<String, dynamic>;
+      object = _parseJson(() =>
+          (tagResponse.data as Map<String, dynamic>)['object']
+              as Map<String, dynamic>);
     }
     if (object['type'] != 'commit') throw const ValidationFailure();
-    return object['sha'] as String;
+    return _parseJson(() => object['sha'] as String);
   }
 
   /// Validates a candidate token with GET /user on a throwaway client. The
@@ -492,7 +520,8 @@ class GitHubClient {
         options: Options(headers: _headers(candidateToken)),
       );
       _throwForStatus(response);
-      return GitHubUser.fromJson(response.data as Map<String, dynamic>);
+      return _parseJson(
+          () => GitHubUser.fromJson(response.data as Map<String, dynamic>));
     } on DioException catch (e) {
       throw mapDioException(e);
     } finally {

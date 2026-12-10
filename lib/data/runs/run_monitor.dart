@@ -38,7 +38,7 @@ Stream<WorkflowRun> pollRun(
 }
 
 final runPollProvider =
-    StreamProvider.family<WorkflowRun, RunRef>((ref, runRef) {
+    StreamProvider.autoDispose.family<WorkflowRun, RunRef>((ref, runRef) {
   final client = ref.watch(activeGitHubClientProvider);
   if (client == null) return const Stream.empty();
   return pollRun(client, runRef);

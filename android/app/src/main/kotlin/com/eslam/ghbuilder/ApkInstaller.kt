@@ -54,7 +54,15 @@ object ApkInstallerChannels {
     @Volatile
     private var eventSink: EventChannel.EventSink? = null
 
+    // The most recent status, kept so onListen can replay it: Dart only
+    // subscribes to the event channel AFTER installApk returns, so a fast
+    // terminal callback would otherwise be dropped and the UI would wait
+    // forever.
+    @Volatile
+    private var lastStatus: String? = null
+
     fun forwardStatus(status: String) {
+        lastStatus = status
         eventSink?.success(status)
     }
 
@@ -65,6 +73,10 @@ object ApkInstallerChannels {
         ).setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
                 eventSink = events
+                val last = lastStatus
+                if (events != null && last != null) {
+                    events.success(last)
+                }
             }
 
             override fun onCancel(arguments: Any?) {
@@ -105,6 +117,7 @@ object ApkInstallerChannels {
                         return@setMethodCallHandler
                     }
                     try {
+                        lastStatus = null
                         startInstall(activity, File(path))
                         result.success("pending_user_action")
                     } catch (e: Exception) {

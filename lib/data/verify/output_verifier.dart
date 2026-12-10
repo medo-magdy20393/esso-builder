@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
@@ -50,11 +51,39 @@ class VerifiedOutputsNotifier extends StateNotifier<List<VerifiedOutput>> {
   void add(VerifiedOutput output) => state = [...state, output];
   void remove(VerifiedOutput output) =>
       state = state.where((o) => o.localPath != output.localPath).toList();
+
+  /// Drops every verified output and best-effort deletes its promoted
+  /// file. Verified outputs are bound to the session that produced them;
+  /// when that session ends or changes they must not survive into the
+  /// next one (mirrors StagedFilesNotifier.discardSession).
+  Future<void> clearAndDeleteFiles() async {
+    final doomed = state;
+    state = const [];
+    for (final output in doomed) {
+      try {
+        final file = File(output.localPath);
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+  }
 }
 
 final verifiedOutputsProvider =
-    StateNotifierProvider<VerifiedOutputsNotifier, List<VerifiedOutput>>(
-        (ref) => VerifiedOutputsNotifier());
+    StateNotifierProvider<VerifiedOutputsNotifier, List<VerifiedOutput>>((ref) {
+  final notifier = VerifiedOutputsNotifier();
+  ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
+    final prev = previous is SessionSignedIn
+        ? (previous.user.id, previous.generation)
+        : null;
+    final now = next is SessionSignedIn
+        ? (next.user.id, next.generation)
+        : null;
+    if (prev != null && prev != now) {
+      notifier.clearAndDeleteFiles();
+    }
+  });
+  return notifier;
+});
 
 /// Verifies staged outputs (T11): server binding, bounded safe extraction,
 /// manifest schema + cross-checks, per-file hashes, and (for APKs) the
@@ -261,77 +290,18 @@ class OutputVerifier {
   }
 
   /// Bounded, traversal-proof extraction. Returns root-level files by name.
+  /// The decode + extraction runs in a separate isolate (archives can be
+  /// large — see the caps in [_extractBoundedToPaths] — and decoding on
+  /// the UI isolate would jank the interface).
   Future<Map<String, File>> _extractBounded(
       File zipFile, Directory destDir) async {
-    await destDir.create(recursive: true);
-    final input = InputFileStream(zipFile.path);
-    try {
-      final archive = ZipDecoder().decodeBuffer(input);
-      if (archive.length > maxEntries) throw const ValidationFailure();
-
-      final seen = <String>{};
-      final seenLower = <String>{};
-      var totalWritten = 0;
-      final rootFiles = <String, File>{};
-
-      for (final entry in archive) {
-        final normalized = entry.name.replaceAll('\\', '/');
-        if (normalized.isEmpty || normalized.endsWith('/')) {
-          continue; // directory entries carry no bytes
-        }
-        // archive's ZipDecoder only sets isSymbolicLink when the zip's
-        // creator byte is Unix; the unix file-type bits are always carried
-        // in entry.mode, so check them directly as well (0xA000 = symlink).
-        if (entry.isSymbolicLink || (entry.mode & 0xF000) == 0xA000) {
-          throw const ValidationFailure();
-        }
-        if (normalized.startsWith('/') ||
-            normalized.split('/').contains('..') ||
-            RegExp(r'^[A-Za-z]:').hasMatch(normalized)) {
-          throw const ValidationFailure();
-        }
-        if (!seen.add(normalized) || !seenLower.add(normalized.toLowerCase())) {
-          throw const ValidationFailure();
-        }
-        if (entry.size > maxSingleFileBytes) {
-          throw const ValidationFailure();
-        }
-        // archive 3.6.1 exposes no compressed-size property on ArchiveFile;
-        // the raw content stream's length is the entry's compressed size.
-        final compressedSize = entry.rawContent?.length ?? 0;
-        if (compressedSize > 0 &&
-            entry.size / compressedSize > maxCompressionRatio) {
-          throw const ValidationFailure();
-        }
-
-        final destPath = p.join(destDir.path, normalized);
-        final destCanonical = p.normalize(p.absolute(destPath));
-        final rootCanonical = p.normalize(p.absolute(destDir.path));
-        if (!destCanonical.startsWith('$rootCanonical${p.separator}')) {
-          throw const ValidationFailure();
-        }
-        final outFile = File(destPath);
-        await outFile.parent.create(recursive: true);
-        final output = OutputFileStream(outFile.path);
-        try {
-          entry.writeContent(output);
-        } finally {
-          await output.close();
-        }
-        final written = await outFile.length();
-        if (written != entry.size) throw const ValidationFailure();
-        totalWritten += written;
-        if (totalWritten > maxTotalUncompressedBytes) {
-          throw const ValidationFailure();
-        }
-        if (!normalized.contains('/')) {
-          rootFiles[normalized] = outFile;
-        }
-      }
-      return rootFiles;
-    } finally {
-      await input.close();
-    }
+    // Only plain strings may cross into the isolate (File/Directory are
+    // not sendable), so resolve both paths here.
+    final zipPath = zipFile.path;
+    final destDirPath = destDir.path;
+    final paths =
+        await Isolate.run(() => _extractBoundedToPaths(zipPath, destDirPath));
+    return paths.map((name, path) => MapEntry(name, File(path)));
   }
 
   static Future<void> _deleteFile(String path) async {
@@ -345,6 +315,87 @@ class OutputVerifier {
     try {
       if (await dir.exists()) await dir.delete(recursive: true);
     } catch (_) {}
+  }
+}
+
+/// The bounded, traversal-proof extraction behind
+/// [OutputVerifier._extractBounded], written against plain paths so it
+/// can run inside [Isolate.run]. Returns root-level files by name, mapped
+/// to their extracted paths. All caps and rejection rules are the T11
+/// graft's, unchanged.
+Future<Map<String, String>> _extractBoundedToPaths(
+    String zipPath, String destDirPath) async {
+  final destDir = Directory(destDirPath);
+  await destDir.create(recursive: true);
+  final input = InputFileStream(zipPath);
+  try {
+    final archive = ZipDecoder().decodeBuffer(input);
+    if (archive.length > OutputVerifier.maxEntries) {
+      throw const ValidationFailure();
+    }
+
+    final seen = <String>{};
+    final seenLower = <String>{};
+    var totalWritten = 0;
+    final rootFiles = <String, String>{};
+
+    for (final entry in archive) {
+      final normalized = entry.name.replaceAll('\\', '/');
+      if (normalized.isEmpty || normalized.endsWith('/')) {
+        continue; // directory entries carry no bytes
+      }
+      // archive's ZipDecoder only sets isSymbolicLink when the zip's
+      // creator byte is Unix; the unix file-type bits are always carried
+      // in entry.mode, so check them directly as well (0xA000 = symlink).
+      if (entry.isSymbolicLink || (entry.mode & 0xF000) == 0xA000) {
+        throw const ValidationFailure();
+      }
+      if (normalized.startsWith('/') ||
+          normalized.split('/').contains('..') ||
+          RegExp(r'^[A-Za-z]:').hasMatch(normalized)) {
+        throw const ValidationFailure();
+      }
+      if (!seen.add(normalized) || !seenLower.add(normalized.toLowerCase())) {
+        throw const ValidationFailure();
+      }
+      if (entry.size > OutputVerifier.maxSingleFileBytes) {
+        throw const ValidationFailure();
+      }
+      // archive 3.6.1 exposes no compressed-size property on ArchiveFile;
+      // the raw content stream's length is the entry's compressed size.
+      final compressedSize = entry.rawContent?.length ?? 0;
+      if (compressedSize > 0 &&
+          entry.size / compressedSize > OutputVerifier.maxCompressionRatio) {
+        throw const ValidationFailure();
+      }
+
+      final destPath = p.join(destDir.path, normalized);
+      final destCanonical = p.normalize(p.absolute(destPath));
+      final rootCanonical = p.normalize(p.absolute(destDir.path));
+      if (!destCanonical.startsWith('$rootCanonical${p.separator}')) {
+        throw const ValidationFailure();
+      }
+      final outFile = File(destPath);
+      await outFile.parent.create(recursive: true);
+      final output = OutputFileStream(outFile.path);
+      try {
+        entry.writeContent(output);
+      } finally {
+        await output.close();
+      }
+      final written = await outFile.length();
+      if (written != entry.size) throw const ValidationFailure();
+      totalWritten += written;
+      if (totalWritten > OutputVerifier.maxTotalUncompressedBytes) {
+        throw const ValidationFailure();
+      }
+      if (!normalized.contains('/')) {
+        rootFiles[normalized] = destPath;
+      }
+    }
+    return rootFiles;
+  } finally {
+    await input.close();
   }
 }
 

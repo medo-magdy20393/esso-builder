@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:esso_builder/core/errors/failures.dart';
 import 'package:esso_builder/data/github/github_client.dart';
+import 'package:esso_builder/data/github/host_allowlist.dart';
 import 'package:esso_builder/data/runs/log_tail_buffer.dart';
 
 class LogTail {
@@ -23,9 +24,16 @@ class JobLogService {
 
   final GitHubClient client;
   final Dio _anonDio;
+  final HostAllowlist _allowlist;
 
-  JobLogService({required this.client, Dio? anonDio})
-      : _anonDio = anonDio ?? Dio() {
+  JobLogService({required this.client, Dio? anonDio, HostAllowlist? allowlist})
+      : _anonDio = anonDio ?? Dio(),
+        // GitHub serves Actions log downloads from Azure blob storage, so
+        // the blob host suffix must be allowed on top of the defaults or
+        // every real log URL would be rejected.
+        _allowlist = allowlist ??
+            HostAllowlist.defaultAllowlist().withAdditionalHosts(
+                additionalWildcardSuffixes: const ['.blob.core.windows.net']) {
     _anonDio.options
       ..followRedirects = false
       ..validateStatus = (_) => true;
@@ -49,7 +57,7 @@ class JobLogService {
   }
 
   Future<LogTail> _fetchTail(Uri url) async {
-    if (url.scheme != 'https') throw const ValidationFailure();
+    if (!_allowlist.allows(url)) throw const ValidationFailure();
     final Response<ResponseBody> response;
     try {
       response = await _anonDio.getUri<ResponseBody>(
@@ -64,13 +72,18 @@ class JobLogService {
 
     final buffer = LogTailBuffer(maxBytes: tailBytes);
     var received = 0;
-    final decoder = Utf8Decoder(allowMalformed: true);
-    await for (final chunk in response.data!.stream) {
+    // Decode as a stream: converting chunk-by-chunk would corrupt any
+    // multi-byte character split across a chunk boundary.
+    final Stream<List<int>> byteStream = response.data!.stream.map((chunk) {
       received += chunk.length;
       if (received > maxDownloadBytes) {
         throw const ValidationFailure();
       }
-      buffer.add(decoder.convert(chunk));
+      return chunk;
+    });
+    await for (final text
+        in byteStream.transform(const Utf8Decoder(allowMalformed: true))) {
+      buffer.add(text);
     }
     return LogTail(
         text: buffer.text,

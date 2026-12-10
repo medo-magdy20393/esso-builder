@@ -495,7 +495,7 @@ class _OutputsSectionState extends ConsumerState<_OutputsSection> {
                     ),
             ),
         ],
-        const _VerifiedSection(),
+        _VerifiedSection(runId: widget.run.id),
       ],
     );
   }
@@ -504,13 +504,20 @@ class _OutputsSectionState extends ConsumerState<_OutputsSection> {
 /// Verified outputs (T11): promoted only after every check passed. The
 /// install action arrives in T12; Windows outputs can be exported here.
 class _VerifiedSection extends ConsumerWidget {
-  const _VerifiedSection();
+  final int runId;
+  const _VerifiedSection({required this.runId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final verified = ref.watch(verifiedOutputsProvider);
+    final verified = ref
+        .watch(verifiedOutputsProvider)
+        .where((o) =>
+            o.origin.runId == runId ||
+            o.origin.sourceKind == StagingSourceKind.release)
+        .toList();
     if (verified.isEmpty) return const SizedBox.shrink();
+    final binding = currentBinding(ref.watch(sessionControllerProvider));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -530,7 +537,7 @@ class _VerifiedSection extends ConsumerWidget {
             subtitle: Text(output.installEligible
                 ? l10n.installEligible
                 : l10n.windowsExportNote),
-            trailing: output.exportEligible
+            trailing: exportButtonVisible(output: output, binding: binding)
                 ? IconButton(
                     icon: const Icon(Icons.ios_share_outlined),
                     tooltip: l10n.exportZip,
@@ -538,7 +545,7 @@ class _VerifiedSection extends ConsumerWidget {
                       try {
                         await WindowsExporter().exportViaSaf(
                           sourcePath: output.localPath,
-                          fileName: 'StepShot-windows.zip',
+                          fileName: output.origin.fileName,
                         );
                       } on Failure {
                         if (context.mounted) {
@@ -578,6 +585,18 @@ bool installButtonVisible({
   }
   final target = registry.findByRepoId(output.origin.repoId);
   return target != null && target.outputKind == OutputKind.androidApk;
+}
+
+/// The export action exists ONLY for an export-eligible output bound to
+/// the CURRENT session (same binding rule as install, T12).
+bool exportButtonVisible({
+  required VerifiedOutput output,
+  required SessionBinding? binding,
+}) {
+  return output.exportEligible &&
+      binding != null &&
+      output.origin.accountId == binding.accountId &&
+      output.origin.sessionGeneration == binding.generation;
 }
 
 class _InstallButton extends ConsumerStatefulWidget {
